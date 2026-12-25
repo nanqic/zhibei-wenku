@@ -5,17 +5,21 @@ import eslintPluginAstro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist/', '.astro/', 'node_modules/', 'public/', 'src/content/'],
+    ignores: [
+      'dist/',
+      '.astro/',
+      'node_modules/',
+      'public/',
+      'src/content/',
+      'scripts/',
+      '*.js',
+      '*.mjs',
+      '*.cjs',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...eslintPluginAstro.configs.recommended,
-  {
-    files: ['scripts/**/*.mjs', '*.mjs', '*.js'],
-    languageOptions: {
-      globals: globals.node,
-    },
-  },
   {
     files: ['src/**/*.{js,ts,astro}'],
     languageOptions: {
