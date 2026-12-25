@@ -1,0 +1,140 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getChapterSlug } from '../utils/content';
+
+interface Props {
+  bookId: string;
+  isSingleChapter: boolean;
+  seriesName?: string;
+  seriesHref?: string;
+  prevChapter: CollectionEntry<'chapters'> | null;
+  nextChapter: CollectionEntry<'chapters'> | null;
+}
+
+const { bookId, isSingleChapter, seriesName, seriesHref, prevChapter, nextChapter } = Astro.props;
+---
+
+{isSingleChapter ? (
+  <nav class="single-nav" aria-label="返回导航">
+    <a href="/" class="chapter-nav__toc">返回书架</a>
+    {seriesHref && seriesName && (
+      <a href={seriesHref} class="chapter-nav__toc">
+        查看同系列（{seriesName}）
+      </a>
+    )}
+  </nav>
+) : (
+  <nav class="chapter-nav" aria-label="章节翻页">
+    {prevChapter ? (
+      <a
+        href={`/books/${bookId}/${getChapterSlug(prevChapter.id)}/`}
+        class="chapter-nav__btn"
+      >
+        <span class="chapter-nav__label">上一节</span>
+        <span class="chapter-nav__title">{prevChapter.data.title}</span>
+      </a>
+    ) : (
+      <span class="chapter-nav__placeholder" />
+    )}
+
+    <a href={`/books/${bookId}/`} class="chapter-nav__toc">
+      目录
+    </a>
+
+    {nextChapter ? (
+      <a
+        href={`/books/${bookId}/${getChapterSlug(nextChapter.id)}/`}
+        class="chapter-nav__btn chapter-nav__btn--next"
+      >
+        <span class="chapter-nav__label">下一节</span>
+        <span class="chapter-nav__title">{nextChapter.data.title}</span>
+      </a>
+    ) : (
+      <span class="chapter-nav__placeholder" />
+    )}
+  </nav>
+)}
+
+<style>
+  .single-nav {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .chapter-nav {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .chapter-nav__btn,
+  .chapter-nav__toc {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 18px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+      transform 140ms var(--ease-out);
+  }
+
+  .chapter-nav__btn:active,
+  .chapter-nav__toc:active {
+    transform: scale(0.98);
+  }
+
+  .chapter-nav__btn--next {
+    text-align: right;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chapter-nav__btn:hover,
+    .chapter-nav__toc:hover {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+  }
+
+  .chapter-nav__label {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .chapter-nav__title {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    letter-spacing: 0.02em;
+  }
+
+  .chapter-nav__toc {
+    align-items: center;
+    font-size: 0.86rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 14px 22px;
+  }
+
+  .chapter-nav__placeholder {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .chapter-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .chapter-nav__toc {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+</style>

@@ -1,0 +1,197 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '../../../components/Breadcrumb.astro';
+import ReaderToolbar from '../../../components/ReaderToolbar.astro';
+import ChapterDrawer from '../../../components/ChapterDrawer.astro';
+import ChapterNav from '../../../components/ChapterNav.astro';
+import { getChapterSlug } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books');
+  const bookMap = new Map(books.map((b) => [b.id, b]));
+  const allChapters = await getCollection('chapters');
+
+  const chaptersByBook = new Map<string, CollectionEntry<'chapters'>[]>();
+  for (const ch of allChapters) {
+    const list = chaptersByBook.get(ch.data.book) ?? [];
+    list.push(ch);
+    chaptersByBook.set(ch.data.book, list);
+  }
+  for (const list of chaptersByBook.values()) {
+    list.sort((a, b) => a.data.order - b.data.order);
+  }
+
+  return allChapters.map((chapter) => {
+    const book = bookMap.get(chapter.data.book);
+    if (!book) {
+      throw new Error(`Chapter "${chapter.id}" references missing book "${chapter.data.book}"`);
+    }
+    const bookChapters = chaptersByBook.get(book.id) ?? [];
+    const idx = bookChapters.findIndex((item) => item.id === chapter.id);
+    const prevChapter = idx > 0 ? bookChapters[idx - 1] : null;
+    const nextChapter = idx >= 0 && idx < bookChapters.length - 1 ? bookChapters[idx + 1] : null;
+
+    return {
+      params: {
+        book: book.id,
+        chapter: getChapterSlug(chapter.id),
+      },
+      props: {
+        book,
+        chapter,
+        bookChapters,
+        prevChapter,
+        nextChapter,
+      },
+    };
+  });
+}
+
+interface Props {
+  book: CollectionEntry<'books'>;
+  chapter: CollectionEntry<'chapters'>;
+  bookChapters: CollectionEntry<'chapters'>[];
+  prevChapter: CollectionEntry<'chapters'> | null;
+  nextChapter: CollectionEntry<'chapters'> | null;
+}
+
+const { book, chapter, bookChapters, prevChapter, nextChapter } = Astro.props;
+const { Content } = await render(chapter);
+const isSingleChapter = bookChapters.length === 1;
+const seriesHref = book.data.seriesId ? `/#series-${book.data.seriesId}` : undefined;
+const pageTitle = isSingleChapter
+  ? `${book.data.title} · 智悲文库`
+  : `${chapter.data.title} - ${book.data.title} · 智悲文库`;
+
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: '书架', href: '/' },
+  ...(book.data.series ? [{ label: book.data.series, href: seriesHref }] : []),
+  ...(isSingleChapter
+    ? [{ label: book.data.title }]
+    : [
+        { label: book.data.title, href: `/books/${book.id}/` },
+        { label: chapter.data.title },
+      ]),
+];
+---
+
+<BaseLayout title={pageTitle} description={`${book.data.title} · ${chapter.data.title}`}>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="reading-progress-bar"></div>
+  </div>
+
+  <ReaderToolbar />
+
+  <div class="reader-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    {!isSingleChapter && (
+      <ChapterDrawer
+        bookId={book.id}
+        bookChapters={bookChapters}
+        currentChapterId={chapter.id}
+      />
+    )}
+
+    <article class="reader-article">
+      <header class="article-header">
+        <p class="article-header__book">
+          {isSingleChapter ? (book.data.series ?? book.data.category) : book.data.title}
+        </p>
+        <h1 class="article-header__title">
+          {isSingleChapter ? book.data.title : chapter.data.title}
+        </h1>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+
+    <ChapterNav
+      bookId={book.id}
+      isSingleChapter={isSingleChapter}
+      seriesName={book.data.series}
+      seriesHref={seriesHref}
+      prevChapter={prevChapter}
+      nextChapter={nextChapter}
+    />
+  </div>
+</BaseLayout>
+
+<script>
+  import { initReadingProgress } from '../../../utils/reading-progress';
+  initReadingProgress();
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .reading-progress__bar {
+    height: 100%;
+    width: 100%;
+    background-color: var(--accent-color);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0.78;
+    will-change: transform;
+  }
+
+  .reader-shell {
+    max-width: var(--reader-max-width);
+    margin: 0 auto;
+    padding: 32px 24px 76px;
+  }
+
+  .reader-article {
+    padding: 48px 52px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+
+  .article-header {
+    text-align: center;
+    padding-bottom: 28px;
+    margin-bottom: 34px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .article-header__book {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .article-header__title {
+    margin: 0;
+    font-family: var(--reader-font-family);
+    font-size: clamp(1.42rem, 2.8vw, 1.78rem);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+  }
+
+  @media (max-width: 640px) {
+    .reader-shell {
+      padding: 18px 14px 56px;
+    }
+
+    .reader-article {
+      padding: 28px 20px;
+    }
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import '../styles/reader-drawer.css';
+
+const THEMES = [
+  { id: 'light', label: '素白' },
+  { id: 'sepia', label: '羊皮' },
+  { id: 'green', label: '护眼' },
+  { id: 'dark', label: '夜间' },
+] as const;
+
+const FONTS = [
+  { id: 'serif', label: '宋体' },
+  { id: 'kai', label: '楷体' },
+  { id: 'sans', label: '黑体' },
+] as const;
+
+const LINE_HEIGHTS = [
+  { value: '1.6', label: '紧凑' },
+  { value: '1.9', label: '标准' },
+  { value: '2.2', label: '宽松' },
+] as const;
+---
+
+<button
+  type="button"
+  id="reader-dock-trigger"
+  class="reader-dock-trigger"
+  aria-label="打开阅读排版侧栏"
+  aria-controls="reader-drawer"
+  aria-expanded="false"
+  data-drawer-open="false"
+  title="阅读排版"
+>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 7h10M4 12h16M4 17h12" />
+    <circle cx="17" cy="7" r="2" />
+    <circle cx="19" cy="17" r="2" />
+  </svg>
+</button>
+
+<div
+  id="reader-drawer-backdrop"
+  class="reader-drawer-backdrop"
+  data-open="false"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="reader-drawer"
+  class="reader-drawer"
+  role="dialog"
+  aria-modal="false"
+  aria-label="阅读排版设置"
+  aria-hidden="true"
+  data-open="false"
+>
+  <header class="rd-header">
+    <h2 class="rd-title">阅读排版</h2>
+    <button
+      type="button"
+      id="reader-drawer-close"
+      class="rd-close"
+      aria-label="收起阅读排版侧栏"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </header>
+
+  <div class="rd-body">
+    <section class="rd-section" aria-label="纸张主题">
+      <p class="rd-label">纸张</p>
+      <div class="rd-themes">
+        {THEMES.map((t) => (
+          <button
+            type="button"
+            class="rd-theme-item"
+            data-set-theme={t.id}
+            aria-pressed="false"
+            title={`切换为${t.label}主题`}
+          >
+            <span class={`rd-swatch rd-swatch--${t.id}`} aria-hidden="true" />
+            <span class="rd-theme-name">{t.label}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="rd-section" aria-label="字号调节">
+      <p class="rd-label">字号</p>
+      <div class="rd-stepper">
+        <button type="button" class="rd-step-btn" data-font-size-step="-2" aria-label="减小字号">
+          A−
+        </button>
+        <span class="rd-step-value" id="rd-font-size-value">18px</span>
+        <button type="button" class="rd-step-btn" data-font-size-step="2" aria-label="增大字号">
+          A+
+        </button>
+      </div>
+    </section>
+
+    <section class="rd-section" aria-label="字体选择">
+      <p class="rd-label">字体</p>
+      <div class="rd-segmented">
+        {FONTS.map((f) => (
+          <button
+            type="button"
+            class={`rd-seg-btn rd-seg-btn--${f.id}`}
+            data-set-font={f.id}
+            aria-pressed="false"
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="rd-section" aria-label="行距调节">
+      <p class="rd-label">行距</p>
+      <div class="rd-segmented">
+        {LINE_HEIGHTS.map((lh) => (
+          <button
+            type="button"
+            class="rd-seg-btn"
+            data-set-line-height={lh.value}
+            aria-pressed="false"
+          >
+            {lh.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <footer class="rd-footer">
+    <button type="button" class="rd-reset" data-reset-prefs>
+      恢复默认排版
+    </button>
+  </footer>
+</aside>
+
+<script>
+  import { initReaderDock } from '../utils/reader-prefs';
+  initReaderDock();
+</script>

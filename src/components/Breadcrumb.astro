@@ -1,0 +1,64 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="面包屑导航">
+  {items.map((item, idx) => {
+    const isLast = idx === items.length - 1;
+    return (
+      <>
+        {idx > 0 && (
+          <span class="breadcrumb__sep" aria-hidden="true">/</span>
+        )}
+        {isLast || !item.href ? (
+          <span class="breadcrumb__current" aria-current={isLast ? 'page' : undefined}>
+            {item.label}
+          </span>
+        ) : (
+          <a href={item.href} class="breadcrumb__link">{item.label}</a>
+        )}
+      </>
+    );
+  })}
+</nav>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .breadcrumb__sep {
+    opacity: 0.45;
+  }
+
+  .breadcrumb__link {
+    transition: color 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumb__link:hover {
+      color: var(--accent-color);
+    }
+  }
+
+  .breadcrumb__current {
+    color: var(--text-main);
+    opacity: 0.86;
+  }
+</style>

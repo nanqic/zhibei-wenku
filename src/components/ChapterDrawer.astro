@@ -1,0 +1,120 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getChapterSlug } from '../utils/content';
+
+interface Props {
+  bookId: string;
+  bookChapters: CollectionEntry<'chapters'>[];
+  currentChapterId: string;
+}
+
+const { bookId, bookChapters, currentChapterId } = Astro.props;
+---
+
+<details class="book-drawer">
+  <summary class="book-drawer__toggle">
+    <span>本书目录（共 {bookChapters.length} 节）</span>
+    <span class="book-drawer__hint">展开 / 收起</span>
+  </summary>
+  <ol class="book-drawer__list">
+    {bookChapters.map((item) => {
+      const isCurrent = item.id === currentChapterId;
+      return (
+        <li>
+          <a
+            href={`/books/${bookId}/${getChapterSlug(item.id)}/`}
+            class:list={['drawer-link', { 'is-current': isCurrent }]}
+            aria-current={isCurrent ? 'page' : undefined}
+          >
+            <span class="drawer-order">{String(item.data.order).padStart(2, '0')}</span>
+            <span>{item.data.title}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</details>
+
+<style>
+  .book-drawer {
+    margin-bottom: 28px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .book-drawer__toggle {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    font-size: 0.86rem;
+    color: var(--text-main);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .book-drawer__toggle:hover {
+      background-color: var(--bg-subtle);
+    }
+  }
+
+  .book-drawer__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .book-drawer__hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .book-drawer[open] .book-drawer__toggle {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .book-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .drawer-link:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+  }
+
+  .drawer-link.is-current {
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+    font-weight: 500;
+  }
+
+  .drawer-order {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.76rem;
+    opacity: 0.8;
+    min-width: 22px;
+  }
+</style>

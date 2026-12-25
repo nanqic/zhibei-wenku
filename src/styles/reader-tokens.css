@@ -1,0 +1,287 @@
+/* ==========================================================================
+   智悲文库 · 阅读主题、排版与动效变量 Token
+   通过 html[data-theme="..."] 切换主题，通过行内 CSS 变量控制字体/字号/行距
+   ========================================================================== */
+
+:root,
+html[data-theme='light'] {
+  --bg-page: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1eee8;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --text-main: #1f1e1c;
+  --text-muted: #6c675f;
+  --border-color: rgba(31, 30, 28, 0.09);
+  --border-strong: rgba(31, 30, 28, 0.18);
+  --accent-color: #8b5a2b;
+  --accent-soft: #f4ebe0;
+  --accent-ink: #ffffff;
+  --backdrop-scrim: rgba(20, 19, 17, 0.18);
+  --shadow-sm: 0 1px 2px rgba(31, 30, 28, 0.04);
+  --shadow-md: 0 10px 28px rgba(31, 30, 28, 0.06);
+  --shadow-lg: -16px 0 48px rgba(31, 30, 28, 0.1);
+  color-scheme: light;
+}
+
+html[data-theme='sepia'] {
+  --bg-page: #f3ebd6;
+  --bg-surface: #faf3e3;
+  --bg-subtle: #e9dec4;
+  --bg-glass: rgba(250, 243, 227, 0.82);
+  --text-main: #3a2e20;
+  --text-muted: #75624a;
+  --border-color: rgba(58, 46, 32, 0.12);
+  --border-strong: rgba(58, 46, 32, 0.24);
+  --accent-color: #8c4a1c;
+  --accent-soft: #eadbc0;
+  --accent-ink: #ffffff;
+  --backdrop-scrim: rgba(42, 32, 20, 0.22);
+  --shadow-sm: 0 1px 2px rgba(58, 46, 32, 0.05);
+  --shadow-md: 0 10px 28px rgba(58, 46, 32, 0.08);
+  --shadow-lg: -16px 0 48px rgba(42, 32, 20, 0.14);
+  color-scheme: light;
+}
+
+html[data-theme='green'] {
+  --bg-page: #e1ebdd;
+  --bg-surface: #ecf3e8;
+  --bg-subtle: #d4e2ce;
+  --bg-glass: rgba(236, 243, 232, 0.82);
+  --text-main: #223024;
+  --text-muted: #506652;
+  --border-color: rgba(34, 48, 36, 0.12);
+  --border-strong: rgba(34, 48, 36, 0.24);
+  --accent-color: #2f6b47;
+  --accent-soft: #d0e3d1;
+  --accent-ink: #ffffff;
+  --backdrop-scrim: rgba(22, 36, 25, 0.2);
+  --shadow-sm: 0 1px 2px rgba(34, 48, 36, 0.05);
+  --shadow-md: 0 10px 28px rgba(34, 48, 36, 0.08);
+  --shadow-lg: -16px 0 48px rgba(22, 36, 25, 0.14);
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --bg-page: #141518;
+  --bg-surface: #1b1d22;
+  --bg-subtle: #23262d;
+  --bg-glass: rgba(24, 25, 29, 0.78);
+  --text-main: #ddd9d0;
+  --text-muted: #9296a0;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-color: #cfa26c;
+  --accent-soft: rgba(207, 162, 108, 0.14);
+  --accent-ink: #16171a;
+  --backdrop-scrim: rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: -16px 0 56px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* 阅读器默认排版、圆角与动效变量 */
+:root {
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Microsoft Himalaya', 'Noto Sans Tibetan', 'Kailasa', 'Tibetan Machine Uni', Georgia, serif;
+  --font-kai: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'Microsoft Himalaya', 'Noto Sans Tibetan', 'Kailasa', 'Tibetan Machine Uni', Georgia, serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Microsoft Himalaya', 'Noto Sans Tibetan', 'Kailasa', 'Tibetan Machine Uni', system-ui, -apple-system, sans-serif;
+
+  --reader-font-family: var(--font-serif);
+  --reader-font-size: 18px;
+  --reader-line-height: 1.9;
+  --reader-max-width: 740px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --container-max: 1120px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   典籍正文排版 (.prose)
+   ========================================================================== */
+
+.prose {
+  font-family: var(--reader-font-family);
+  font-size: var(--reader-font-size);
+  line-height: var(--reader-line-height);
+  color: var(--text-main);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--reader-font-family);
+  color: var(--text-main);
+  line-height: 1.45;
+  margin-top: 2.1em;
+  margin-bottom: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.prose h1 {
+  font-size: 1.5em;
+  text-align: center;
+}
+
+.prose h2 {
+  font-size: 1.26em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.prose h3 {
+  font-size: 1.12em;
+}
+
+.prose p {
+  margin: 0 0 1.2em;
+  text-indent: 2em;
+  text-align: justify;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.8em;
+}
+
+.prose li {
+  margin-bottom: 0.45em;
+}
+
+.prose li > p {
+  text-indent: 0;
+  margin-bottom: 0.4em;
+}
+
+.prose blockquote {
+  margin: 2em auto;
+  padding: 1.2em 1.6em;
+  max-width: 92%;
+  background-color: var(--bg-subtle);
+  border-left: 2px solid var(--accent-color);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-main);
+  font-size: 0.96em;
+  line-height: 2.05;
+}
+
+.prose blockquote p {
+  text-indent: 0;
+  text-align: center;
+  margin-bottom: 0.45em;
+  white-space: pre-line;
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.12em 0.35em;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 2.4em auto;
+  width: 48%;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.8em auto;
+  border-radius: var(--radius-sm);
+}
+
+.prose img.inline-glyph {
+  display: inline-block;
+  height: 1.08em;
+  width: auto;
+  vertical-align: -0.16em;
+  margin: 0 1px;
+  border-radius: 0;
+}
+
+html[data-theme='dark'] .prose img.inline-glyph {
+  filter: invert(0.86) hue-rotate(180deg);
+}
+
+.prose a {
+  color: var(--accent-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .prose blockquote {
+    max-width: 100%;
+    padding: 0.95em 1.15em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,266 @@
+---
+import { BOOK_CATEGORIES, type BookCategory } from '../utils/content';
+
+interface Props {
+  totalBooks: number;
+  categoryCounts: Map<BookCategory, number>;
+}
+
+const { totalBooks, categoryCounts } = Astro.props;
+---
+
+<section class="hero" aria-label="书架概览与检索">
+  <div class="hero__intro">
+    <h1 class="hero__title">智悲文库</h1>
+    <p class="hero__subtitle">
+      收录 <span id="total-count">{totalBooks}</span> 部典籍，静心慢读
+    </p>
+  </div>
+
+  <div class="hero__controls">
+    <div class="search-wrap" role="search" aria-label="书名检索">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        id="book-search"
+        class="search-input"
+        placeholder="搜索书名、系列、编号或作者"
+        autocomplete="off"
+        aria-label="搜索书名、系列、编号或作者"
+      />
+      <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+      <button
+        type="button"
+        id="search-clear"
+        class="search-clear"
+        aria-label="清空搜索"
+        hidden
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="filter-bar" role="tablist" aria-label="书籍分类筛选">
+      <button
+        type="button"
+        class="filter-pill"
+        role="tab"
+        aria-selected="true"
+        data-filter="全部"
+      >
+        全部 <span>{totalBooks}</span>
+      </button>
+      {BOOK_CATEGORIES.map((cat) => (
+        <button
+          type="button"
+          class="filter-pill"
+          role="tab"
+          aria-selected="false"
+          data-filter={cat}
+        >
+          {cat} <span>{categoryCounts.get(cat) ?? 0}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="search-status" id="search-status" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+    align-items: end;
+    gap: 28px 48px;
+    padding: 20px 0 36px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .hero__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.18;
+    color: var(--text-main);
+  }
+
+  .hero__subtitle {
+    margin: 12px 0 0;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 42px 0 40px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-kbd {
+    position: absolute;
+    right: 13px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 9999px;
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out),
+      transform 140ms var(--ease-out);
+  }
+
+  .search-clear:active {
+    transform: scale(0.92);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .search-clear:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent-color);
+    }
+  }
+
+  .search-kbd[hidden],
+  .search-clear[hidden] {
+    display: none;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    letter-spacing: 0.02em;
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .filter-pill span {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.72;
+  }
+
+  .filter-pill:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+  }
+
+  .filter-pill[aria-selected='true'] {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--accent-ink);
+  }
+
+  .filter-pill[aria-selected='true'] span {
+    opacity: 0.86;
+  }
+
+  .search-status {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 820px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 22px;
+      padding: 8px 0 28px;
+    }
+  }
+</style>

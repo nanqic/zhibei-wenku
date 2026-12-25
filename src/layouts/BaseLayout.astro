@@ -1,0 +1,182 @@
+---
+import '../styles/reader-tokens.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = '智悲文库 · 静态在线典籍阅读网站',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      (function () {
+        const STORAGE_KEY = 'zhibei-reader-prefs';
+        const THEMES = { light: 1, sepia: 1, green: 1, dark: 1 };
+        const FONTS = {
+          serif: 'var(--font-serif)',
+          kai: 'var(--font-kai)',
+          sans: 'var(--font-sans)',
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          const root = document.documentElement;
+          if (prefs.theme && THEMES[prefs.theme]) {
+            root.setAttribute('data-theme', prefs.theme);
+          }
+          if (typeof prefs.fontSize === 'number' && prefs.fontSize >= 14 && prefs.fontSize <= 28) {
+            root.style.setProperty('--reader-font-size', prefs.fontSize + 'px');
+          }
+          if (typeof prefs.lineHeight === 'number' && prefs.lineHeight >= 1.4 && prefs.lineHeight <= 2.4) {
+            root.style.setProperty('--reader-line-height', String(prefs.lineHeight));
+          }
+          if (prefs.fontFamily && FONTS[prefs.fontFamily]) {
+            root.style.setProperty('--reader-font-family', FONTS[prefs.fontFamily]);
+          }
+        } catch {
+          // 忽略无痕模式或损坏的本地阅读偏好
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a href="/" class="site-brand" aria-label="返回智悲文库首页">
+          <span class="site-brand__mark" aria-hidden="true">智</span>
+          <span class="site-brand__text">智悲文库</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="/#book-search" class="site-nav__link">搜书</a>
+          <a href="/" class="site-nav__link">书架</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <span>智悲文库</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--bg-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+
+  .site-header__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.06rem;
+    letter-spacing: 0.12em;
+    color: var(--text-main);
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .site-brand:active {
+    opacity: 0.72;
+  }
+
+  .site-brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-color);
+    color: var(--accent-ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .site-nav__link {
+    padding: 4px 2px;
+    transition: color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .site-nav__link:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__link:hover {
+      color: var(--text-main);
+    }
+  }
+
+  .site-main {
+    min-height: calc(100vh - 128px);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border-color);
+    padding: 28px 24px;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+    background-color: var(--bg-page);
+  }
+
+  .site-footer__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .site-header__inner {
+      padding: 0 16px;
+    }
+  }
+</style>

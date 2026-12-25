@@ -1,0 +1,214 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookshelfHero from '../components/BookshelfHero.astro';
+import BookCard from '../components/BookCard.astro';
+import { groupBooksByCategory } from '../utils/bookshelf';
+
+const books = await getCollection('books');
+const { groupedBooks, categoryCounts } = groupBooksByCategory(books);
+---
+
+<BaseLayout title="智悲文库 · 书架">
+  <div class="bookshelf">
+    <BookshelfHero totalBooks={books.length} categoryCounts={categoryCounts} />
+
+    <div class="sections">
+      {groupedBooks.map(({ category, totalCount, seriesGroups }) => (
+        <section class="cat-section" id={`cat-${category}`} data-section-category={category}>
+          <div class="cat-section__header">
+            <h2 class="cat-section__title">{category}</h2>
+            <span class="cat-section__count" data-section-count>{totalCount} 部</span>
+          </div>
+
+          {seriesGroups.length > 0 ? (
+            <div class="series-list">
+              {seriesGroups.map((group) => (
+                <div
+                  class="series-group"
+                  id={group.seriesId !== '__standalone__' ? `series-${group.seriesId}` : undefined}
+                  data-series-group
+                >
+                  <div class="series-group__header">
+                    <h3 class="series-group__title">{group.seriesName}</h3>
+                    <span class="series-group__count" data-series-count>
+                      {group.items.length} 部
+                    </span>
+                  </div>
+                  <div class="book-grid">
+                    {group.items.map((book) => (
+                      <BookCard
+                        id={book.id}
+                        title={book.data.title}
+                        category={book.data.category}
+                        code={book.data.code}
+                        author={book.data.author}
+                        description={book.data.description}
+                        series={book.data.series}
+                        chapterCount={book.data.chapterCount}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p class="cat-empty">
+              暂无{category}类典籍。将元数据放入 <code>src/content/books/*.json</code>，章节放入 <code>src/content/chapters/&lt;book&gt;/*.md</code> 即可自动收录。
+            </p>
+          )}
+        </section>
+      ))}
+
+      <div class="search-empty" id="search-empty" hidden>
+        <p>未找到匹配的典籍。</p>
+        <button type="button" class="reset-filter-btn" id="reset-filter-btn">
+          清空筛选
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initBookshelfFilter } from '../utils/bookshelf-filter';
+  initBookshelfFilter();
+</script>
+
+<style>
+  .bookshelf {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 36px 24px 72px;
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+    margin-top: 40px;
+  }
+
+  .cat-section__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .cat-section__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.48rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .cat-section__count {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .series-group {
+    scroll-margin-top: 76px;
+  }
+
+  .series-group__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .series-group__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+    padding-left: 10px;
+    border-left: 2px solid var(--accent-color);
+  }
+
+  .series-group__count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .cat-empty {
+    margin: 0;
+    padding: 24px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .cat-empty code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    padding: 1px 5px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+  }
+
+  .search-empty {
+    padding: 48px 24px;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+  }
+
+  .search-empty p {
+    margin: 0 0 16px;
+    font-size: 0.94rem;
+  }
+
+  .reset-filter-btn {
+    padding: 8px 20px;
+    border-radius: 9999px;
+    border: 1px solid var(--accent-color);
+    background-color: transparent;
+    color: var(--accent-color);
+    font-size: 0.86rem;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out),
+      transform 140ms var(--ease-out);
+  }
+
+  .reset-filter-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reset-filter-btn:hover {
+      background-color: var(--accent-color);
+      color: var(--accent-ink);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bookshelf {
+      padding: 24px 16px 56px;
+    }
+  }
+</style>
